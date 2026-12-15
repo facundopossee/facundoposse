@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Dictionary, Lang, translations } from '@/lib/i18n'
 
@@ -20,22 +21,33 @@ export function LanguageProvider({
   initialLang: Lang
   children: React.ReactNode
 }) {
+  const pathname = usePathname()
   const [lang, setLangState] = useState<Lang>(initialLang)
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
-    if (stored === 'en' || stored === 'es') {
-      setLangState(stored)
+    const syncLanguage = () => {
+      const requested = new URLSearchParams(window.location.search).get('lang')
+      const preferred = requested === 'es' || requested === 'en'
+        ? requested
+        : window.localStorage.getItem(STORAGE_KEY)
+      setLangState(preferred === 'es' || preferred === 'en' ? preferred : initialLang)
     }
-  }, [])
+
+    syncLanguage()
+    window.addEventListener('popstate', syncLanguage)
+    return () => window.removeEventListener('popstate', syncLanguage)
+  }, [initialLang, pathname])
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = translations[lang].meta.title
-  }, [lang])
+    if (pathname === '/') document.title = translations[lang].meta.title
+  }, [lang, pathname])
 
   const setLang = (next: Lang) => {
     setLangState(next)
+    const url = new URL(window.location.href)
+    url.searchParams.set('lang', next)
+    window.history.replaceState(null, '', url)
     window.localStorage.setItem(STORAGE_KEY, next)
   }
 
