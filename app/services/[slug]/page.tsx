@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { requestLanguage } from '@/lib/request-language'
 import { catalog, slugs, type Slug } from '../copy'
 import Services from '../services'
 
@@ -12,7 +13,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const { name, summary: description } = catalog.en[slug]
+  const lang = await requestLanguage()
+  const { name, summary: description } = catalog[lang][slug]
   const title = `${name} | Facundo Posse`
   return {
     title,
