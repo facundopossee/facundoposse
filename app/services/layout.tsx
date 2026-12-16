@@ -5,7 +5,7 @@ export default function ServicesLayout({ children }: { children: React.ReactNode
   return (
     <>
       <Header />
-      <main id="main-content" className="scroll-mt-16">{children}</main>
+      <main id="main-content" className="wrap">{children}</main>
       <Footer />
     </>
   )
